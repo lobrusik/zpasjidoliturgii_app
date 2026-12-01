@@ -162,6 +162,7 @@ class _PathScreenState extends State<PathScreen> {
 
         if (state is CoursesLoaded) {
           final courses = state.courses;
+          final trunk = courses.where((c) => c.category == 'trunk').toList();
           final advent = courses.where((c) => c.category == 'advent').toList();
           final adventSongs = courses.where((c) => c.category == 'advent_songs').toList();
           final adventAntiphons = courses.where((c) => c.category == 'advent_antiphons').toList();
@@ -176,7 +177,7 @@ class _PathScreenState extends State<PathScreen> {
               final progressMap = userData['progress'] as Map<String, dynamic>? ?? {};
               final bool isAdmin = userData['isAdmin'] ?? false;
 
-              bool isUnlocked = isAdmin || _checkIfTrunkCompleted(adventSongs, progressMap);
+              bool isUnlocked = isAdmin || _checkIfTrunkCompleted(trunk, progressMap);
 
               return SingleChildScrollView(
                 padding: const EdgeInsets.all(20.0),
@@ -303,6 +304,7 @@ class _PathScreenState extends State<PathScreen> {
 
         if (state is CoursesLoaded) {
           final courses = state.courses;
+          final trunk = courses.where((c) => c.category == 'trunk').toList();
           final christmasHymns = courses.where((c) => c.category == 'christmas_hymns').toList();
           final christmasCourses = courses.where((c) => c.category == 'christmas_').toList();
 
@@ -315,7 +317,7 @@ class _PathScreenState extends State<PathScreen> {
               final progressMap = userData['progress'] as Map<String, dynamic>? ?? {};
               final bool isAdmin = userData['isAdmin'] ?? false;
 
-              bool isUnlocked = isAdmin || _checkIfTrunkCompleted(christmasHymns, progressMap);
+              bool isUnlocked = isAdmin || _checkIfTrunkCompleted(trunk, progressMap);
 
               return SingleChildScrollView(
                 padding: const EdgeInsets.all(20.0),

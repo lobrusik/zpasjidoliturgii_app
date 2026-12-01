@@ -29,7 +29,7 @@ class _CompletoriumScreenState extends State<CompletoriumScreen> {
       if (doc.exists) {
         final data = doc.data()!;
         final todayStr = DateTime.now().toIso8601String().split('T')[0];
-        
+
         if (data['lastCompletoriumDate'] == todayStr) {
           if (mounted) {
             setState(() {
@@ -60,10 +60,10 @@ class _CompletoriumScreenState extends State<CompletoriumScreen> {
 
     try {
       final userDocRef = FirebaseFirestore.instance.collection('users').doc(user.uid);
-      
+
       await FirebaseFirestore.instance.runTransaction((transaction) async {
         final snapshot = await transaction.get(userDocRef);
-        
+
         int currentStreak = 0;
         List<dynamic> completedDays = [];
         String lastDateStr = '';
@@ -74,10 +74,10 @@ class _CompletoriumScreenState extends State<CompletoriumScreen> {
           completedDays = List.from(data['completedCompletoriumDays'] ?? []);
           lastDateStr = data['lastCompletoriumDate'] ?? '';
         }
-        
+
         final now = DateTime.now();
         final todayStr = now.toIso8601String().split('T')[0];
-        
+
         final yesterday = now.subtract(const Duration(days: 1));
         final yesterdayStr = yesterday.toIso8601String().split('T')[0];
 
@@ -127,6 +127,7 @@ class _CompletoriumScreenState extends State<CompletoriumScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final liturgicalColor = theme.colorScheme.primary;
     final String formattedDate = DateFormat('EEEE, d MMMM yyyy', 'pl_PL').format(DateTime.now());
 
     final List completoriumDays = [
@@ -142,7 +143,7 @@ class _CompletoriumScreenState extends State<CompletoriumScreen> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: DefaultTabController(
-        length: 2, 
+        length: 2,
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,18 +171,17 @@ class _CompletoriumScreenState extends State<CompletoriumScreen> {
                     const SizedBox(height: 8),
                     Text(
                       toBeginningOfSentenceCase(formattedDate) ?? formattedDate,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Colors.amber,
+                        color: liturgicalColor,
                         letterSpacing: 0.5,
                       ),
                     ),
                     const SizedBox(height: 16),
-                    
                     TabBar(
-                      indicatorColor: Colors.amber,
-                      labelColor: Colors.amber,
+                      indicatorColor: liturgicalColor,
+                      labelColor: liturgicalColor,
                       unselectedLabelColor: Colors.grey.shade500,
                       dividerColor: Colors.transparent,
                       tabs: const [
@@ -192,10 +192,10 @@ class _CompletoriumScreenState extends State<CompletoriumScreen> {
                   ],
                 ),
               ),
-              
               Expanded(
                 child: TabBarView(
                   children: [
+                    // === ZAKŁADKA 1: DNI TYGODNIA ===
                     SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
                       child: Column(
@@ -224,7 +224,7 @@ class _CompletoriumScreenState extends State<CompletoriumScreen> {
                                     fontSize: 15,
                                   ),
                                 ),
-                                trailing: const Icon(Icons.play_circle_fill, color: Colors.amber, size: 28),
+                                trailing: Icon(Icons.play_circle_fill, color: liturgicalColor, size: 28),
                                 onTap: () {
                                   Navigator.push(
                                     context,
@@ -240,12 +240,11 @@ class _CompletoriumScreenState extends State<CompletoriumScreen> {
                             );
                           }),
                           const SizedBox(height: 24),
-                          
                           ElevatedButton.icon(
                             onPressed: _isCompletedToday ? null : _markAsCompleted,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: _isCompletedToday ? Colors.grey.shade800 : Colors.amber.shade700,
-                              foregroundColor: _isCompletedToday ? Colors.grey.shade400 : Colors.black,
+                              backgroundColor: _isCompletedToday ? Colors.grey.shade800 : liturgicalColor,
+                              foregroundColor: _isCompletedToday ? Colors.grey.shade400 : Colors.white,
                               padding: const EdgeInsets.symmetric(vertical: 16),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -267,56 +266,117 @@ class _CompletoriumScreenState extends State<CompletoriumScreen> {
 
                     SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
-                      child: Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF2D3039),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.amber.withOpacity(0.3)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Row(
-                              children: [
-                                Icon(Icons.info_outline, color: Colors.amber),
-                                SizedBox(width: 12),
-                                Text(
-                                  'O Komplecie',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const CompletoriumDayDetailScreen(
+                                    dayTitle: 'Jak odmawiać kompletę? — wprowadzenie',
+                                    youtubeUrl: 'https://www.youtube.com/watch?v=bToBEowvBXU',
                                   ),
                                 ),
+                              );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: liturgicalColor.withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: liturgicalColor.withOpacity(0.5)),
+                              ),
+                              child: Row(
+                                children: [
+                                  CircleAvatar(
+                                    backgroundColor: liturgicalColor.withOpacity(0.25),
+                                    radius: 24,
+                                    child: Icon(Icons.play_arrow_rounded, color: liturgicalColor, size: 30),
+                                  ),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Jak odmawiać kompletę?',
+                                          style: TextStyle(
+                                            color: liturgicalColor,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 15,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        const Text(
+                                          'Obejrzyj krótkie wideo wprowadzające krok po kroku.',
+                                          style: TextStyle(color: Colors.white70, fontSize: 12.5),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Icon(Icons.chevron_right, color: liturgicalColor),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+
+                          Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF2D3039),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: liturgicalColor.withOpacity(0.3)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(Icons.info_outline, color: liturgicalColor),
+                                    const SizedBox(width: 12),
+                                    const Text(
+                                      'O Komplecie',
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 16),
+                                const Text(
+                                  'Kompleta to ostatnia modlitwa w ciągu dnia, odmawiana bezpośrednio przed udaniem się na spoczynek, nawet jeśli następuje to po północy.',
+                                  style: TextStyle(color: Colors.white70, height: 1.5, fontSize: 14),
+                                ),
+                                const SizedBox(height: 12),
+                                const Text(
+                                  'Zgodnie z tradycją chrześcijańską, jest to moment na rachunek sumienia, podziękowanie Bogu za miniony dzień i powierzenie Mu nadchodzącej nocy. Stanowi ona część Liturgii Godzin.',
+                                  style: TextStyle(color: Colors.white70, height: 1.5, fontSize: 14),
+                                ),
+                                const SizedBox(height: 24),
+                                Text(
+                                  'Struktura modlitwy:',
+                                  style: TextStyle(fontWeight: FontWeight.bold, color: liturgicalColor, fontSize: 15),
+                                ),
+                                const SizedBox(height: 8),
+                                _buildInfoPoint('Wstęp (Boże wejrzyj ku wspomożeniu memu)', liturgicalColor),
+                                _buildInfoPoint('Rachunek sumienia', liturgicalColor),
+                                _buildInfoPoint('Hymn', liturgicalColor),
+                                _buildInfoPoint('Psalmodia (jeden lub dwa psalmy)', liturgicalColor),
+                                _buildInfoPoint('Krótkie czytanie biblijne i responsorium', liturgicalColor),
+                                _buildInfoPoint('Kantyk Symeona (Teraz o Panie pozwól odejść...)', liturgicalColor),
+                                _buildInfoPoint('Modlitwa końcowa i błogosławieństwo', liturgicalColor),
+                                _buildInfoPoint('Antyfona do Najświętszej Maryi Panny', liturgicalColor),
                               ],
                             ),
-                            const SizedBox(height: 16),
-                            const Text(
-                              'Kompleta to ostatnia modlitwa w ciągu dnia, odmawiana bezpośrednio przed udaniem się na spoczynek, nawet jeśli następuje to po północy.',
-                              style: TextStyle(color: Colors.white70, height: 1.5, fontSize: 14),
-                            ),
-                            const SizedBox(height: 12),
-                            const Text(
-                              'Zgodnie z tradycją chrześcijańską, jest to moment na rachunek sumienia, podziękowanie Bogu za miniony dzień i powierzenie Mu nadchodzącej nocy. Stanowi ona część Liturgii Godzin.',
-                              style: TextStyle(color: Colors.white70, height: 1.5, fontSize: 14),
-                            ),
-                            const SizedBox(height: 24),
-                            const Text(
-                              'Struktura modlitwy:',
-                              style: TextStyle(fontWeight: FontWeight.bold, color: Colors.amber, fontSize: 15),
-                            ),
-                            const SizedBox(height: 8),
-                            _buildInfoPoint('Wstęp (Boże wejrzyj ku wspomożeniu memu)'),
-                            _buildInfoPoint('Rachunek sumienia'),
-                            _buildInfoPoint('Hymn'),
-                            _buildInfoPoint('Psalmodia (jeden lub dwa psalmy)'),
-                            _buildInfoPoint('Krótkie czytanie biblijne i responsorium'),
-                            _buildInfoPoint('Kantyk Symeona (Teraz o Panie pozwól odejść...)'),
-                            _buildInfoPoint('Modlitwa końcowa i błogosławieństwo'),
-                            _buildInfoPoint('Antyfona do Najświętszej Maryi Panny'),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 32),
+                        ],
                       ),
                     ),
                   ],
@@ -329,13 +389,13 @@ class _CompletoriumScreenState extends State<CompletoriumScreen> {
     );
   }
 
-  Widget _buildInfoPoint(String text) {
+  Widget _buildInfoPoint(String text, Color accentColor) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('• ', style: TextStyle(color: Colors.amber, fontSize: 16, fontWeight: FontWeight.bold)),
+          Text('• ', style: TextStyle(color: accentColor, fontSize: 16, fontWeight: FontWeight.bold)),
           Expanded(
             child: Text(text, style: const TextStyle(color: Colors.white70, height: 1.4)),
           ),
